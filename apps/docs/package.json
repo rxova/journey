@@ -34,15 +34,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.5",
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/starlight": "^0.42.8",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/starlight": "^0.43.2",
     "@rxova/astro-ui": "^0.8.0",
     "@rxova/brand": "^1.7.0",
     "@rxova/journey-core": "workspace:^",
-    "astro": "^7.4.7",
-    "sharp": "^0.35.5",
-    "starlight-links-validator": "^0.27.0",
+    "astro": "^7.5.0",
+    "sharp": "^0.35.6",
+    "starlight-links-validator": "^0.27.2",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
@@ -53,6 +53,6 @@
   },
   "engines": {
     "//": "Tracks astro's own floor, not a choice of ours: astro >=7.4.5 declares \">=22.23.4\", so the resolved docs toolchain cannot run on Node 20 at all and the old \">=20.20.2\" claim was untrue. Raise this with astro. Private app, so it is outside `rxova-repo-config node-floor`, which only reads published packages under packages/.",
-    "node": ">=22.23.4"
+    "node": ">=22.24.0"
   }
 }
