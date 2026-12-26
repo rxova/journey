@@ -13,8 +13,8 @@
     "@rxova/journey-core": "workspace:^"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^6.0.3",
-    "vite": "^8.3.5"
+    "vite": "^8.4.6"
   }
 }

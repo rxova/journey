@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { cloneForTransport, serializeTransportError } from "../src/internal/serialization";
 
 /**
@@ -94,8 +94,8 @@ const isJsonObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 describe("cloneForTransport properties", () => {
-  it("never throws, whatever it is given", () => {
-    fc.assert(
+  it("never throws, whatever it is given", async () => {
+    await fc.assert(
       fc.property(hostileTree, (value) => {
         expect(() => cloneForTransport(value)).not.toThrow();
       }),
@@ -103,8 +103,8 @@ describe("cloneForTransport properties", () => {
     );
   });
 
-  it("always produces a JSON-stable result", () => {
-    fc.assert(
+  it("always produces a JSON-stable result", async () => {
+    await fc.assert(
       fc.property(hostileTree, (value) => {
         const result = cloneForTransport(value);
         // Only a top-level undefined survives as undefined, and JSON cannot
@@ -116,8 +116,8 @@ describe("cloneForTransport properties", () => {
     );
   });
 
-  it("is idempotent — cloning an already-cloned value changes nothing", () => {
-    fc.assert(
+  it("is idempotent — cloning an already-cloned value changes nothing", async () => {
+    await fc.assert(
       fc.property(hostileTree, (value) => {
         const once = cloneForTransport(value);
         expect(cloneForTransport(once)).toStrictEqual(once);
@@ -126,8 +126,8 @@ describe("cloneForTransport properties", () => {
     );
   });
 
-  it("never drops a key", () => {
-    fc.assert(
+  it("never drops a key", async () => {
+    await fc.assert(
       fc.property(
         fc.dictionary(
           fc.string().filter((key) => key !== "__proto__"),
@@ -146,7 +146,7 @@ describe("cloneForTransport properties", () => {
     );
   });
 
-  it("never emits undefined inside the result", () => {
+  it("never emits undefined inside the result", async () => {
     const assertNoUndefined = (value: unknown): void => {
       if (Array.isArray(value)) {
         for (const entry of value) {
@@ -163,7 +163,7 @@ describe("cloneForTransport properties", () => {
       }
     };
 
-    fc.assert(
+    await fc.assert(
       fc.property(hostileTree, (value) => {
         assertNoUndefined(cloneForTransport(value));
       }),
@@ -172,8 +172,8 @@ describe("cloneForTransport properties", () => {
   });
 });
 describe("error serializer properties", () => {
-  it("serializeTransportError never throws and always returns the declared shape", () => {
-    fc.assert(
+  it("serializeTransportError never throws and always returns the declared shape", async () => {
+    await fc.assert(
       fc.property(hostileTree, (value) => {
         const result = serializeTransportError(value);
         expect(typeof result.message).toBe("string");

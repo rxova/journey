@@ -1054,7 +1054,7 @@ export class JourneyRuntime {
         outgoingTransitions: sharedArray(
           outgoingTransitions,
           previousGraph?.outgoingTransitions,
-          (a, b) => shallowEqual(a, b as unknown as Record<string, unknown>),
+          (a, b) => shallowEqual(a, b),
         ),
         plugins: EMPTY_PLUGINS,
       };
