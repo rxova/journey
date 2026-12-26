@@ -44,7 +44,8 @@ rendering.
 
 ### Requirements
 
-- Node.js `>= 22.13.0` (pnpm 11 requires it; `.nvmrc` pins 24)
+- Node.js `>= 26` to develop (`.nvmrc` pins the version). The published packages support
+  Node.js `>= 20.11`, which CI checks by packing each tarball and importing it on that floor.
 - pnpm (see `packageManager` in `package.json`)
 
 ### Install

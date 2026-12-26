@@ -3,7 +3,8 @@ name: CI
 # Every job is a reusable workflow from rxova/shared, called at @main. What
 # stays here is the graph: which jobs run, and when. The steps are the ones
 # `pnpm run verify` runs, and the pre-push hook runs that end to end, so a green
-# push is a green pipeline.
+# push is a green pipeline. `node-version` is the major `.nvmrc` pins; the older
+# versions below are there to keep the packages' own support range covered.
 #
 # Release is gated on this workflow succeeding for the commit being released,
 # so a push to main that skipped CI would never publish.
@@ -31,6 +32,8 @@ jobs:
   commitlint:
     name: commit messages
     uses: rxova/shared/.github/workflows/commit-messages.yml@main
+    with:
+      node-version: "26"
 
   # Unlike the sibling rxova repos, the docs site is NOT left out of the build:
   # journey's Starlight site renders no mermaid, so it needs no headless
@@ -43,6 +46,7 @@ jobs:
     if: needs.commitlint.outputs.code-changed == 'true' || needs.commitlint.outputs.docs-changed == 'true'
     uses: rxova/shared/.github/workflows/repo-checks.yml@main
     with:
+      node-version: "26"
       extra-command: >-
         pnpm run version:major:check &&
         pnpm run changeset:overrides:check &&
@@ -57,6 +61,9 @@ jobs:
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/unit-tests.yml@main
+    with:
+      node-versions: "[22, 24, 26]"
+      coverage-node-version: "26"
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -65,20 +72,26 @@ jobs:
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/supply-chain.yml@main
+    with:
+      node-version: "26"
 
   package:
     name: package contract
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/package-contract.yml@main
+    with:
+      node-version: "26"
 
-  # The packages declare Node >= 20.11, but pnpm needs >= 22.13 to install, so
+  # Development is on Node 26 but the packages declare Node >= 20.11, so
   # the floor is exercised against the real tarballs with plain `node`.
   compat:
     name: published packages on the engines floor
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/node-floor-smoke.yml@main
+    with:
+      node-version: "26"
 
   # The peer range allows React 18.2, but the lockfile only ever installs 19, so
   # without this the minimum supported version is an untested claim. React is
@@ -86,7 +99,9 @@ jobs:
   # at the root, so its `react` peer resolves there, and pinning only the package
   # would leave the inlined `useIsomorphicLayoutEffect` on React 19 while the
   # suite renders with 18 — two Reacts, and every hook call fails. The coverage
-  # gate is the regular suite's job; this one only asks whether 18.2 works.
+  # gate is the regular suite's job; this one only asks whether 18.2 works. It
+  # stays on Node 22, the oldest major the toolchain installs on, so the oldest
+  # React is tried on the oldest runtime the suite can run on.
   react-minimum-version:
     name: unit (react 18.2)
     needs: [commitlint]
@@ -107,6 +122,7 @@ jobs:
     if: needs.commitlint.outputs.docs-only == 'true'
     uses: rxova/shared/.github/workflows/docs-checks.yml@main
     with:
+      node-version: "26"
       command: pnpm run format:check && pnpm run docs:banned:check
 
   # Each changeset must name exactly one package
@@ -115,6 +131,8 @@ jobs:
     name: changeset present
     needs: [commitlint]
     uses: rxova/shared/.github/workflows/changeset-gate.yml@main
+    with:
+      node-version: "26"
 
   # The one context branch protection requires. `skipped` passes; `failure`
   # and `cancelled` do not. A job added above has to be added to `needs` here
