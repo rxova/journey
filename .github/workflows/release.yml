@@ -40,6 +40,7 @@ jobs:
     # publish`. This file keeps its name: npm trusted publishing is bound to it.
     uses: rxova/shared/.github/workflows/changesets-release.yml@main
     with:
+      node-version: "26"
       version-script: pnpm run changeset:version
       publish-script: pnpm run release
       turbo-cache: true

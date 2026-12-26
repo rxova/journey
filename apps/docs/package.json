@@ -52,7 +52,6 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "//": "Tracks astro's own floor, not a choice of ours: astro >=7.4.5 declares \">=22.23.4\", so the resolved docs toolchain cannot run on Node 20 at all and the old \">=20.20.2\" claim was untrue. Raise this with astro. Private app, so it is outside `rxova-repo-config node-floor`, which only reads published packages under packages/.",
-    "node": ">=22.23.4"
+    "node": ">=26.0.0"
   }
 }
