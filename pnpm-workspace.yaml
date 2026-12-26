@@ -10,8 +10,6 @@ overrides:
   # vulnerable 3.3.3 (GHSA-2p49-hgcm-8545, removeScripts leaves some executable
   # scripts intact). Latent under Docusaurus; live once Astro started pulling
   # svgo, and only visible because `pnpm audit` works again on pnpm 11.
-  jsdom>undici: ">=7.30.1 <8.0.0"
-  cheerio>undici: ">=7.30.1 <8.0.0"
   "@crxjs/vite-plugin>rollup": 2.80.0
   "picomatch@<2.3.2": ">=2.3.2 <3.0.0"
   "picomatch@>=4.0.0 <4.0.4": ">=4.0.4 <5.0.0"
@@ -41,12 +39,7 @@ overrides:
   # GHSA-w02v-q2wq-9vqm: quadratic backtracking on an attacker-controlled
   # selector. Reached only through the docs site's expressive-code chain >
   # postcss-nested, parsing expressive-code's own selectors at build time.
-  "postcss-selector-parser@<7.1.6": ">=7.1.6 <8.0.0"
-  # Replaces a `>=7.0.0 <=7.3.4` pin that went stale the way the fast-uri entry
-  # did: the advisory's patched floor moved to 7.3.7. This
-  # covers the 7.x copy that vitest still resolves (vitest > @vitest/mocker >
-  # vite); the examples are on vite 8 and are not matched by this key.
-  "vite@<7.3.7": ">=7.3.7 <8.0.0"
+  "postcss-selector-parser@<7.1.8": ">=7.1.8 <8.0.0"
   # Not an advisory. @rxova/ts-utils 0.3.0 split its exports and the new
   # `./react` subpath gave the package a `react` peer. The root workspace
   # declares ts-utils but no react of its own, so pnpm satisfied that peer with
@@ -89,18 +82,27 @@ overrides:
   "nanoid@>=4.0.0 <5.1.16": ">=5.1.16 <6.0.0"
   "brace-expansion@>=3.0.0 <5.0.9": ">=5.0.9 <6.0.0"
 
-  # No `minimatch` entry for GHSA-g3hv-75wg-m249 (globparts amplification,
-  # affects >=7.0.0 <11.0.1). The tree resolves 10.2.6 under typedoc, eslint and
-  # @typescript-eslint, and there is no patched 10.x: the only fix is 11.0.1,
-  # which landed it by making `Minimatch#matchOne` a private field. typedoc
-  # 0.28.20 — the latest release — calls that method as public API in
-  # `node-utils.js` (`mini.set.some((row) => mini.matchOne(...))`), so forcing
-  # 11.x here fails the docs build with `mini.matchOne is not a function`. The
-  # other copy, minimatch@3.1.5 under eslint-plugin-react and
-  # eslint-plugin-jsx-a11y, is below the affected range. Moderate, build-time
-  # only, glob matching over this repository's own paths, and not shipped in any
-  # published package, so `audit:check` does not gate on it. Add the override
-  # once typedoc depends on minimatch >=11 itself.
+  # GHSA-g3hv-75wg-m249 (globparts amplification, patched in 11.0.1) and a second
+  # advisory patched in 11.0.8. There is no patched 10.x, and eslint and
+  # @typescript-eslint still ask for 10. typedoc is held on 10.x by the
+  # path-scoped pin, which beats the range pin: 11.x made `Minimatch#matchOne` a
+  # private field and typedoc 0.28.20, the latest release, calls it as public API,
+  # so 11.x there fails the docs build with `mini.matchOne is not a function`.
+  # Its copy stays on both advisories: moderate, build-time only, globs this
+  # repository wrote. The minimatch@3.1.5 copy under eslint-plugin-react and
+  # eslint-plugin-jsx-a11y is below the affected range. Drop the first once
+  # typedoc depends on minimatch >=11 itself.
+  "typedoc>minimatch": ">=10.2.6 <11.0.0"
+  "minimatch@>=7.0.0 <11.0.8": ">=11.0.8 <12.0.0"
+
+  # domutils (two high, patched in 4.1.0) and css-what (moderate, patched in
+  # 8.1.0). Two build-time paths: svgo in Astro's asset pipeline, and
+  # @crxjs/vite-plugin > node-html-parser reading the extension's own HTML.
+  # Neither parent has a release on css-select 7, the line built against
+  # domutils 4 and css-what 8, so the three move together. Drop once both do.
+  "css-select@<7.0.0": ">=7.0.0 <8.0.0"
+  "css-what@<8.1.0": ">=8.1.0 <9.0.0"
+  "domutils@<4.1.0": ">=4.1.0 <5.0.0"
 
   # Another round of the widening described above the js-yaml pins. An earlier
   # floor of 3.1.5 went stale when four advisories moved the patched range to
@@ -147,6 +149,11 @@ overrides:
   "sharp@<0.35.4": ">=0.35.4 <0.36.0"
   "next@>=16.0.0 <16.3.3": ">=16.3.3 <17.0.0"
 
+  # Not an advisory: @astrojs/mdx 8.2 moved its @astrojs/markdown-satteri peer to
+  # ^0.5.0, while Starlight 0.42 still supplies 0.4. Starlight declares mdx
+  # `^8.0.3`, so nothing else keeps the pair matched. Drop with Starlight 0.43.
+  "@astrojs/starlight>@astrojs/mdx": ">=8.1.6 <8.2.0"
+
   # GHSA-73wf-gq98-2v4g / GHSA-c83g-rgw3-j3cx: browserslist resolved to 4.28.1
   # and both advisories patch at 4.28.7. It is build-time only — the CSS
   # pipeline's target resolution, never shipped in a published package — but
@@ -165,39 +172,11 @@ overrides:
   # GHSA-4w7w-5xrc-9h26, GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm and
   # GHSA-xjj6-f33q-929c: four undici advisories — cross-origin redirect cache
   # poisoning, `tls` options dropped by `Agent`, and two denial-of-service
-  # paths. They land on both live majors and the widening described above the
-  # js-yaml pins happened twice over here.
-  #
-  # The 7.x line is the stale pin: a `<7.29.0` range and the two
-  # `jsdom>undici` / `cheerio>undici` path pins all had 7.29.0 as their floor,
-  # which is where these advisories' patched range started when they were
-  # written. It has since moved to 7.30.1, so the tree resolved 7.29.1 and the
-  # gate went red on a commit that only bumped unrelated dependencies. The
-  # path pins above are raised with this entry; a range pin alone would not
-  # beat a path-scoped selector.
-  #
-  # The 8.x line is new. `apps/docs > astro > unifont > undici` arrived with
-  # astro 7.4.4, which is the first version here to reach undici 8 at all, so
-  # there was no entry to go stale.
-  #
-  # Both are build-time only — jsdom is the vitest DOM environment, unifont
-  # fetches webfonts while the docs site builds — and neither is shipped in a
-  # published package. Closed per major, matching every other entry in this
-  # file.
-  "undici@>=7.0.0 <7.30.1": ">=7.30.1 <8.0.0"
+  # paths. Reached through jsdom, the vitest DOM environment, and through
+  # `apps/docs > astro > unifont`, which fetches webfonts while the docs site
+  # builds. Neither is shipped in a published package. The 7.x entries that sat
+  # here went with jsdom 31, which moved to undici 8 and left no 7.x in the tree.
   "undici@>=8.0.0 <8.12.2": ">=8.12.2 <9.0.0"
-
-  # Not an advisory: a prerelease that auto-install-peers walks into.
-  # `@napi-rs/wasm-runtime` declares its emnapi peers as
-  # `^1.7.1 || ^2.0.0-alpha.4`, and now that 2.0.0-beta.* is on the registry
-  # that union's highest match is a beta, so every install resolves one. The
-  # beta drops `NodeEnv#setLastError`, which `@emnapi/core` still calls, and
-  # `astro check` dies on `this.bridge.setLastError is not a function` while
-  # loading @astrojs/astro2tsx's wasm module. Pinned to the 1.x line the
-  # packages actually support until a stable 2.0.0 ships. Closed below 2 like
-  # every other entry here.
-  "@emnapi/core@>=2.0.0-0": ">=1.11.3 <2.0.0"
-  "@emnapi/runtime@>=2.0.0-0": ">=1.11.3 <2.0.0"
 
 # No auditConfig.ignoreGhsas. The one entry that lived here, GHSA-mh99-v99m-4gvg
 # (brace-expansion DoS), was reachable only through

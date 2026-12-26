@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { createGraphJourney, createLinearJourney, withGraphTypes } from "@rxova/journey-core";
 import { flush, wait } from "@rxova/journey-core/testing";
 import type { JourneySnapshot } from "@rxova/journey-core";

@@ -73,7 +73,7 @@
     "size": "size-limit"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
+    "@arethetypeswrong/cli": "^0.18.6",
     "@rxova/journey-core": "workspace:^",
     "publint": "^0.3.25"
   },

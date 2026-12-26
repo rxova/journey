@@ -14,11 +14,6 @@ import { baseKnipConfig } from "@rxova/repo-config/knip";
  * the Starlight preset's CSS.
  */
 export default baseKnipConfig({
-  ignoreDependencies: [
-    // Named in typedoc.core.json / typedoc.react.json / typedoc.bridge.json as
-    // a `plugin` entry. Knip does not read a typedoc config.
-    "typedoc-plugin-markdown",
-  ],
   workspaces: {
     "apps/docs": {
       // Neither is imported: src/lib/proof.ts reads `packages/<dir>/dist` from
