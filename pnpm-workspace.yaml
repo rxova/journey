@@ -152,7 +152,7 @@ overrides:
   # Not an advisory: @astrojs/mdx 8.2 moved its @astrojs/markdown-satteri peer to
   # ^0.5.0, while Starlight 0.42 still supplies 0.4. Starlight declares mdx
   # `^8.0.3`, so nothing else keeps the pair matched. Drop with Starlight 0.43.
-  "@astrojs/starlight>@astrojs/mdx": ">=8.1.6 <8.2.0"
+  "@astrojs/starlight>@astrojs/mdx": ">=8.1.6 <8.3.0"
 
   # GHSA-73wf-gq98-2v4g / GHSA-c83g-rgw3-j3cx: browserslist resolved to 4.28.1
   # and both advisories patch at 4.28.7. It is build-time only — the CSS

@@ -36,7 +36,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/sitemap": "^3.7.8",
-    "@astrojs/starlight": "^0.42.11",
+    "@astrojs/starlight": "^0.43.4",
     "@rxova/astro-ui": "^0.8.0",
     "@rxova/brand": "^1.7.0",
     "@rxova/journey-core": "workspace:^",
@@ -52,6 +52,6 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.15.1"
   }
 }
