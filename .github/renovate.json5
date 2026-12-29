@@ -4,7 +4,30 @@
   // The rxova org preset (rxova/shared renovate/default.json5): weekly grouped
   // non-majors that merge themselves on a green `all checks`, majors held for
   // approval, a release-age hold, `pnpm dedupe` after every update, and the
-  // `skip-changeset` label. It carries every rule this file used to spell out,
-  // including the TypeScript 7 hold, so nothing is local yet. Local rules go here.
+  // `skip-changeset` label. It carries every general rule, including the
+  // TypeScript 7 hold. Only rules about this repository's own files go here.
   extends: ["github>rxova/shared//renovate/default.json5"],
+
+  packageRules: [
+    {
+      // The overrides in pnpm-workspace.yaml are capped below the next major on
+      // purpose: each one patches a transitive dependency on the line its
+      // parent supports. A major only lifts that cap, so it is never wanted.
+      // This covers security updates too: minimatch 11 under typedoc is the
+      // case it was written for, and it broke the docs build. An advisory whose
+      // only fix is a major still shows as a Dependabot alert and is handled
+      // by hand.
+      matchFileNames: ["pnpm-workspace.yaml"],
+      matchDepTypes: ["pnpm-workspace.overrides"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      // @astrojs/mdx 8.2 needs @astrojs/markdown-satteri 0.5 and Starlight
+      // still ships 0.4. Delete this together with the override it guards.
+      matchFileNames: ["pnpm-workspace.yaml"],
+      matchDepNames: ["@astrojs/starlight>@astrojs/mdx"],
+      allowedVersions: "<8.2.0",
+    },
+  ],
 }

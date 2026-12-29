@@ -412,6 +412,8 @@ describe("panel components", () => {
     await boundary.unmount();
   });
 
+  // Many renders and clicks in one test: a loaded Windows runner has taken
+  // longer than Vitest's 5 s default.
   it("handles timeline inspector controls, tabs, and copy state", async () => {
     const onSelectEntry = vi.fn();
     const onFollowLatestChange = vi.fn();
@@ -525,7 +527,7 @@ describe("panel components", () => {
     await click(toggleButton);
     expect(view.container.textContent).not.toContain("Prune to limit");
     await view.unmount();
-  });
+  }, 30_000);
 
   it("renders timeline empty, fallback, and copy-error branches", async () => {
     vi.stubGlobal("navigator", { clipboard: undefined });
